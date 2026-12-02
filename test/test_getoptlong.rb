@@ -93,6 +93,34 @@ class TestGetoptLong < Test::Unit::TestCase
     end
   end
 
+  def test_abbreviation_of_aliases_of_one_option
+    argv_saved = ARGV.dup
+    ARGV.replace(%w[--col --ver])
+    opts = GetoptLong.new(
+      ['--color', '--colour', GetoptLong::NO_ARGUMENT],
+      ['--verbose', GetoptLong::NO_ARGUMENT]
+    )
+    opts.quiet = true
+    actual = []
+    opts.each {|opt, arg| actual << [opt, arg]}
+    assert_equal([['--color', ''], ['--verbose', '']], actual)
+  ensure
+    ARGV.replace(argv_saved)
+  end
+
+  def test_abbreviation_ambiguous_between_options
+    argv_saved = ARGV.dup
+    ARGV.replace(%w[--c])
+    opts = GetoptLong.new(
+      ['--color', '--colour', GetoptLong::NO_ARGUMENT],
+      ['--create', GetoptLong::NO_ARGUMENT]
+    )
+    opts.quiet = true
+    assert_raise(GetoptLong::AmbiguousOption) { opts.get }
+  ensure
+    ARGV.replace(argv_saved)
+  end
+
   def test_new_with_empty_array
     e = assert_raise(ArgumentError) do
       GetoptLong.new([])
