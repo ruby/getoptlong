@@ -743,7 +743,8 @@ class GetoptLong
             matches << key
           end
         end
-        if 2 <= matches.length
+        # Several aliases of one option are not ambiguous.
+        if 2 <= matches.map {|key| @canonical_names[key]}.uniq.length
           set_error(AmbiguousOption, "option `#{argument}' is ambiguous between #{matches.join(', ')}")
         elsif matches.length == 0
           set_error(InvalidOption, "unrecognized option `#{argument}'")
